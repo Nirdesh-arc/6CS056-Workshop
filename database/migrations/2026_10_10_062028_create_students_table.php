@@ -20,7 +20,7 @@ return new class extends Migration
             $table->date('date_of_birth')->nullable();
             $table->timestamps();
         });
-    }          
+    }
 
     /**
      * Reverse the migrations.
