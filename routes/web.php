@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AuthController;
@@ -5,12 +6,11 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
-// Public
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Only for visitors who are NOT logged in
+// Guest routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -19,10 +19,21 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Only for logged-in users
+// Authenticated routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Course search route (Workshop 5)
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
+
+    // Student data route (Workshop 5)
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
+    // Student CRUD routes
     Route::resource('students', StudentController::class);
+
+    // Course CRUD routes
     Route::resource('courses', CourseController::class);
 });

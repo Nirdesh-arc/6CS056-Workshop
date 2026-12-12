@@ -1,9 +1,20 @@
-@props(['name', 'label', 'type' => 'text', 'value' => ''])
+@props([
+    'name',
+    'label',
+    'type' => 'text',
+    'value' => null,
+    'required' => false,
+])
 
 <div class="form-group">
     <label for="{{ $name }}">{{ $label }}</label>
-    <input type="{{ $type }}" id="{{ $name }}" name="{{ $name }}"
-           value="{{ old($name, $value) }}" {{ $attributes }}>
+    <input
+        id="{{ $name }}"
+        type="{{ $type }}"
+        name="{{ $name }}"
+        value="{{ old($name, $value) }}"
+        @required($required)
+    >
     @error($name)
         <p class="error">{{ $message }}</p>
     @enderror

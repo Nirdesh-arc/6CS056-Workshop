@@ -1,12 +1,12 @@
 <x-layouts.app title="Create Course">
     <h1>Create Course</h1>
 
-    <form action="{{ route('courses.store') }}" method="POST" class="form-card">
+    <form method="POST" action="{{ route('courses.store') }}" class="form">
         @csrf
-
         @include('course._form')
-
-        <button type="submit" class="btn">Create Course</button>
-        <a href="{{ route('courses.index') }}" class="btn btn-secondary">Cancel</a>
+        <div class="form-actions">
+            <button type="submit" class="button">Create Course</button>
+            <a class="button button-secondary" href="{{ route('courses.index') }}">Cancel</a>
+        </div>
     </form>
 </x-layouts.app>

@@ -9,16 +9,41 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
+        $user = request()->user();
+
+        if ($user->role === 'admin') {
+            $courses = Course::all();
+        } else {
+            $courses = $user->courses;
+        }
+
+        return view('course.list', compact('courses'));
+    }
+
+    // Workshop 5: Course Search
+    public function search(Request $request)
+    {
+        // Extract the search parameter
+        $search = $request->query('search', '');
+
+        // Build the course query
         $user = $request->user();
 
-        // Admin sees every course; a normal user only their own.
-        $courses = $user->isAdmin()
-            ? Course::with('user')->latest()->get()
-            : $user->courses()->latest()->get();
+        // Admin users can search all courses
+        if ($user->role === 'admin') {
+            $query = Course::query();
+        } else {
+            // Normal users can only search their own courses
+            $query = $user->courses();
+        }
 
-        return view('course.list', ['courses' => $courses]);
+        // Search courses by name
+        $query->where('name', 'like', '%' . $search . '%');
+
+        // Return matching courses as JSON
+        return response()->json($query->latest()->get());
     }
 
     public function create()
@@ -28,38 +53,42 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        // user_id is never taken from the browser: the relationship sets
-        // it to the currently authenticated user.
-        $course = $request->user()->courses()->create($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+        $validated['is_active'] = $request->boolean('is_active');
+
+        $request->user()->courses()->create($validated);
 
         return redirect()
             ->route('courses.index')
-            ->with('success', "Course {$course->name} created successfully!");
+            ->with('success', 'Course created successfully.');
     }
 
     public function show(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.detail', ['course' => $course]);
+        return view('course.detail', compact('course'));
     }
 
     public function edit(Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        return view('course.edit', ['course' => $course]);
+        return view('course.edit', compact('course'));
     }
 
     public function update(Request $request, Course $course)
     {
         Gate::authorize('manage-course', $course);
 
-        $course->update($request->validate($this->rules()));
+        $validated = $request->validate($this->rules());
+        $validated['is_active'] = $request->boolean('is_active');
+
+        $course->update($validated);
 
         return redirect()
             ->route('courses.show', $course)
-            ->with('success', 'Course updated successfully!');
+            ->with('success', 'Course updated successfully.');
     }
 
     public function destroy(Course $course)
@@ -70,18 +99,18 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with('success', 'Course deleted successfully!');
+            ->with('success', 'Course deleted successfully.');
     }
 
     private function rules(): array
     {
         return [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string|max:1000',
-            'duration' => 'required|integer|min:1|max:520',
-            'fee' => 'required|numeric|min:0|max:99999999.99',
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'duration' => ['required', 'integer', 'min:1'],
+            'fee' => ['required', 'numeric', 'min:0'],
             'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => 'boolean',
+            'is_active' => ['boolean'],
         ];
     }
 }

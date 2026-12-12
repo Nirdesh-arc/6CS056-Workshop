@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -9,8 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Two roles: 'user' (default) and 'admin'
-            $table->string('role')->default('user')->after('password');
+            $table->string('role')->default('user');
         });
     }
 

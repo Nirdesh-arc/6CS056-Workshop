@@ -1,18 +1,41 @@
-<x-layouts.app title="Login">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+</head>
+<body>
     <h1>Login</h1>
 
-    <form action="{{ route('login') }}" method="POST" class="form-card">
+    @if ($errors->any())
+        <div>
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form action="{{ route('login') }}" method="POST">
         @csrf
 
-        <x-form-input name="email" label="Email" type="email" />
-        <x-form-input name="password" label="Password" type="password" />
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email"
+               value="{{ old('email') }}" required>
 
-        <div class="form-group checkbox">
-            <input type="checkbox" id="remember" name="remember" value="1">
-            <label for="remember">Remember me</label>
-        </div>
+        <br><br>
 
-        <button type="submit" class="btn">Login</button>
-        <a href="{{ route('register') }}" class="btn btn-secondary">Create an account</a>
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+
+        <br><br>
+
+        <button type="submit">Login</button>
     </form>
-</x-layouts.app>
+
+    <p>Don't have an account?
+        <a href="{{ route('register') }}">Register here</a>
+    </p>
+</body>
+</html>

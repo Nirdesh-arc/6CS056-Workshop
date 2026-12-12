@@ -1,40 +1,24 @@
+
 <nav class="navbar">
-    <a href="{{ url('/') }}" class="brand">Training Institute</a>
+    <a class="navbar-brand" href="/">Training Institute</a>
 
-    <div>
+    <div class="navbar-links">
         @auth
-            <a href="{{ route('courses.index') }}"
-               class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
-                Courses
-            </a>
-            <a href="{{ route('students.index') }}"
-               class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
-                Students
-            </a>
+            <a class="{{ request()->routeIs('students.*') ? 'active' : '' }}"
+               href="{{ route('students.index') }}">Students</a>
 
-            <span class="nav-user">
-                {{ auth()->user()->name }}
-                @if(auth()->user()->isAdmin())
-                    <span class="badge badge-medium">Admin</span>
-                @endif
-            </span>
+            <a class="{{ request()->routeIs('courses.*') ? 'active' : '' }}"
+               href="{{ route('courses.index') }}">Courses</a>
 
-            {{-- Logout must be a POST request --}}
-            <form action="{{ route('logout') }}" method="POST" class="inline-form">
+            <form action="{{ route('logout') }}" method="POST">
                 @csrf
-                <button type="submit" class="nav-btn">Log Out</button>
+                <button type="submit">Logout</button>
             </form>
         @endauth
 
         @guest
-            <a href="{{ route('register') }}"
-               class="{{ request()->routeIs('register') ? 'active' : '' }}">
-                Register
-            </a>
-            <a href="{{ route('login') }}"
-               class="{{ request()->routeIs('login') ? 'active' : '' }}">
-                Login
-            </a>
+            <a href="{{ route('register') }}">Register</a>
+            <a href="{{ route('login') }}">Login</a>
         @endguest
     </div>
 </nav>

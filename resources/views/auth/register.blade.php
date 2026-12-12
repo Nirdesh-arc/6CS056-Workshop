@@ -1,15 +1,53 @@
-<x-layouts.app title="Register">
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+</head>
+<body>
     <h1>Register</h1>
 
-    <form action="{{ route('register') }}" method="POST" class="form-card">
+    @if ($errors->any())
+        <div>
+            @foreach ($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <form action="{{ route('register') }}" method="POST">
         @csrf
 
-        <x-form-input name="name" label="Name" />
-        <x-form-input name="email" label="Email" type="email" />
-        <x-form-input name="password" label="Password" type="password" />
-        <x-form-input name="password_confirmation" label="Confirm Password" type="password" />
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name"
+               value="{{ old('name') }}" required>
 
-        <button type="submit" class="btn">Register</button>
-        <a href="{{ route('login') }}" class="btn btn-secondary">I already have an account</a>
+        <br><br>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email"
+               value="{{ old('email') }}" required>
+
+        <br><br>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required>
+
+        <br><br>
+
+        <label for="password_confirmation">Confirm Password:</label>
+        <input type="password" id="password_confirmation"
+               name="password_confirmation" required>
+
+        <br><br>
+
+        <button type="submit">Register</button>
     </form>
-</x-layouts.app>
+
+    <p>Already have an account?
+        <a href="{{ route('login') }}">Login here</a>
+    </p>
+</body>
+</html>

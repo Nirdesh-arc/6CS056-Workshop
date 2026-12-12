@@ -1,22 +1,20 @@
-<x-layouts.app title="Course Details">
-    <h1>Course Details</h1>
+<x-layouts.app :title="$course->name">
+    <h1>{{ $course->name }}</h1>
 
-    <p class="detail"><strong>ID:</strong> {{ $course->id }}</p>
-    <p class="detail"><strong>Name:</strong> {{ $course->name }}</p>
-    <p class="detail"><strong>Description:</strong> {{ $course->description }}</p>
-    <p class="detail"><strong>Duration:</strong> {{ $course->duration }} weeks</p>
-    <p class="detail"><strong>Fee:</strong> {{ number_format($course->fee, 2) }}</p>
-    <p class="detail">
-        <strong>Difficulty:</strong>
-        <span class="badge badge-{{ strtolower($course->difficulty) }}">{{ $course->difficulty }}</span>
-    </p>
-    @if(auth()->user()->isAdmin())
-        <p class="detail"><strong>Owner:</strong> {{ $course->user->name }}</p>
-    @endif
-    <p class="detail"><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
+    <dl class="details">
+        <dt>Description</dt><dd>{{ $course->description ?: 'Not provided' }}</dd>
+        <dt>Duration</dt><dd>{{ $course->duration }}</dd>
+        <dt>Fee</dt><dd>{{ number_format((float) $course->fee, 2) }}</dd>
+        <dt>Difficulty</dt><dd>{{ $course->difficulty }}</dd>
+        <dt>Active</dt><dd>{{ $course->is_active ? 'Yes' : 'No' }}</dd>
+    </dl>
 
-    <p class="detail-links">
-        <a href="{{ route('courses.edit', $course) }}" class="btn">Edit Course</a>
-        <a href="{{ route('courses.index') }}" class="btn btn-secondary">Back to Courses</a>
-    </p>
+    <div class="detail-actions">
+        <a class="button" href="{{ route('courses.edit', $course) }}">Edit</a>
+        <a class="button button-secondary" href="{{ route('courses.index') }}">Back to courses</a>
+        <x-delete-form
+            :action="route('courses.destroy', $course)"
+            label="Delete Course"
+        />
+    </div>
 </x-layouts.app>
